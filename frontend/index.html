@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mindweave · Agent Studio</title>
+    <link rel="stylesheet" href="/assets/studio.css" />
+    <link rel="stylesheet" href="/assets/mindweave.css"><script defer src="/assets/studio.js"></script>
+  </head>
+  <body>
+    <aside>
+      <div class="brand">
+        <i class="brandmark">✳</i> Mindweave<span>STUDIO</span>
+      </div>
+      <button class="new" id="new">＋ &nbsp; New agent</button>
+      <div class="railhead">AGENTS <b id="ac">0</b></div>
+      <nav id="agents"></nav>
+      <div class="railhead">
+        TEAMS
+
+      </div>
+      <nav id="teams"></nav>
+      <div class="railhead">LIBRARY</div><nav class="librarynav"><button id="catalog-apps">◈ &nbsp; Connectors</button><button id="catalog-plugins">✣ &nbsp; Plugins</button></nav><button class="combine" id="combine"><span>✦</span> Combine agents</button><button class="profile" id="profile"><i>M</i><span id="profile-label">My profile</span></button>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <button id="menu" aria-label="Toggle sidebar">☰</button>Workspace
+          <span>/</span> <strong id="crumb">New agent</strong>
+        </div>
+        <button id="theme" aria-label="Switch color theme"></button>
+      </header>
+      <div class="stage"><div id="jelly-hero" aria-hidden="true"><span></span></div><h1 id="title">Create an agent</h1>
+        <p id="subtitle">
+          Give your agent a role, a model, and the tools to get to work.
+        </p>
+        <section id="content"></section>
+        <div id="notice" role="status"></div>
+      </div>
+    </main>
+    <template id="agentform"
+      ><form class="card" id="agentForm">
+        <div class="cardhead">
+          <h2>Agent configuration</h2>
+          <span class="micro">NEW AGENT</span>
+        </div>
+        <label
+          >Agent name<input
+            name="name"
+            required
+            maxlength="80"
+            placeholder="e.g. Inbox specialist"
+        /></label>
+        <label>Specialist avatar<select name="role" id="specialty"></select></label><label>AI model<button type="button" id="choose">Choose a model <span aria-hidden="true">+</span></button></label>
+        <input type="hidden" name="provider"><input type="hidden" name="connection_id"><input type="hidden" name="model_id">
+        <label
+          >Instructions<textarea
+            name="instructions"
+            required
+            placeholder="Describe the work this agent should do…"
+            rows="3"
+          ></textarea>
+        </label>
+        <fieldset>
+          <legend>Connectors <em>Optional</em></legend>
+          <div class="chips">
+            <label><input type="checkbox" id="gmail" /> Gmail</label
+            ><label><input type="checkbox" id="wa" /> WhatsApp</label>
+          </div>
+        </fieldset><button type="button" id="browse-all">Browse the full connector library ↗</button>
+        <div id="gmailconfig" hidden>
+          <p>Read the five latest inbox messages on each run.</p>
+          <div class="pair">
+            <label>Gmail address<input name="gmail_user" type="email" /></label
+            ><label
+              >App password<input name="gmail_password" type="password"
+            /></label>
+          </div>
+        </div>
+        <div id="waconfig" hidden>
+          <p>
+            Send each completed output to this WhatsApp recipient (up to 4,096
+            characters).
+          </p>
+          <div class="pair">
+            <label>Business phone ID<input name="phone" /></label
+            ><label
+              >Recipient with country code<input
+                name="recipient"
+                placeholder="Digits only"
+            /></label>
+          </div>
+          <label
+            >Business access token<input name="token" type="password"
+          /></label>
+        </div>
+        <footer>
+          <small>Saved to this workspace</small
+          ><button class="primary" type="submit">Create agent &nbsp; ↗</button>
+        </footer>
+      </form></template
+    >
+  <dialog id="picker" aria-labelledby="picker-title"><div id="pickerBody"></div></dialog>
+    <script src="/assets/picker.js" defer></script>
+  <script defer src="/assets/library.js"></script><script defer src="/assets/experience.js"></script><script defer src="/assets/workbench.js"></script></body>
+</html>

@@ -1,0 +1,449 @@
+{
+  "connectors": [
+    {
+      "id": "opencompany_gateway",
+      "name": "Gateway",
+      "group": "AI Providers",
+      "description": "Use your OpenCompany allowance for AI models you have no key for.",
+      "publisher": "OpenCompany",
+      "apps": []
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "group": "AI Providers",
+      "description": "GPT models from OpenAI.",
+      "publisher": "OpenAI",
+      "apps": []
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "group": "AI Providers",
+      "description": "Claude models from Anthropic.",
+      "publisher": "Anthropic",
+      "apps": []
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "group": "AI Providers",
+      "description": "Gemini models from Google.",
+      "publisher": "Google",
+      "apps": []
+    },
+    {
+      "id": "groq",
+      "name": "Groq",
+      "group": "AI Providers",
+      "description": "Fast open models served by Groq.",
+      "publisher": "Groq",
+      "apps": []
+    },
+    {
+      "id": "cerebras",
+      "name": "Cerebras",
+      "group": "AI Providers",
+      "description": "Very fast open models served by Cerebras.",
+      "publisher": "Cerebras",
+      "apps": []
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "group": "AI Providers",
+      "description": "Hundreds of models through one OpenRouter key.",
+      "publisher": "OpenRouter",
+      "apps": []
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "group": "AI Providers",
+      "description": "DeepSeek's chat and reasoning models.",
+      "publisher": "DeepSeek",
+      "apps": []
+    },
+    {
+      "id": "kimi",
+      "name": "Kimi",
+      "group": "AI Providers",
+      "description": "Kimi models from Moonshot AI.",
+      "publisher": "Moonshot AI",
+      "apps": []
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "group": "AI Providers",
+      "description": "Mistral's models, made in Europe.",
+      "publisher": "Mistral AI",
+      "apps": []
+    },
+    {
+      "id": "xai",
+      "name": "xAI",
+      "group": "AI Providers",
+      "description": "Grok models from xAI.",
+      "publisher": "xAI",
+      "apps": []
+    },
+    {
+      "id": "sarvam",
+      "name": "Sarvam AI",
+      "group": "AI Providers",
+      "description": "Models tuned for Indian languages, from Sarvam AI.",
+      "publisher": "Sarvam AI",
+      "apps": []
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "group": "AI Providers",
+      "description": "Run AI models on this computer with Ollama.",
+      "publisher": "Ollama",
+      "apps": []
+    },
+    {
+      "id": "lmstudio",
+      "name": "LM Studio",
+      "group": "AI Providers",
+      "description": "Run AI models on this computer with LM Studio.",
+      "publisher": "LM Studio",
+      "apps": []
+    },
+    {
+      "id": "openai_compatible",
+      "name": "OpenAI-compatible",
+      "group": "AI Providers",
+      "description": "Use your own model server, such as llama.cpp, vLLM or a LiteLLM proxy.",
+      "publisher": "OpenCompany",
+      "apps": []
+    },
+    {
+      "id": "mcp",
+      "name": "MCP server",
+      "group": "Custom",
+      "description": "Connect any MCP server: its tools become an app your employees can use.",
+      "publisher": "OpenCompany",
+      "apps": []
+    },
+    {
+      "id": "claude_code",
+      "name": "Claude Code CLI",
+      "group": "AI Providers",
+      "description": "Sign in to Claude Code for employees that write code.",
+      "publisher": "Anthropic",
+      "apps": []
+    },
+    {
+      "id": "codex_cli",
+      "name": "Codex CLI",
+      "group": "AI Providers",
+      "description": "Sign in to Codex for employees that write code.",
+      "publisher": "OpenAI",
+      "apps": []
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp Personal",
+      "group": "Social Media",
+      "description": "Answer customers and send updates from your WhatsApp.",
+      "publisher": "Meta",
+      "apps": [
+        "WhatsApp"
+      ]
+    },
+    {
+      "id": "whatsapp_business",
+      "name": "WhatsApp Business",
+      "group": "Social Media",
+      "description": "Message customers from your official WhatsApp Business number.",
+      "publisher": "Meta",
+      "apps": [
+        "WhatsApp Business"
+      ]
+    },
+    {
+      "id": "discord",
+      "name": "Discord Bot",
+      "group": "Social Media",
+      "description": "Answer your community through a Discord bot.",
+      "publisher": "Discord",
+      "apps": [
+        "Discord"
+      ]
+    },
+    {
+      "id": "twitter",
+      "name": "Twitter/X",
+      "group": "Social Media",
+      "description": "Post, reply and follow mentions on X.",
+      "publisher": "X",
+      "apps": []
+    },
+    {
+      "id": "telegram",
+      "name": "Telegram Bot",
+      "group": "Social Media",
+      "description": "Reply to people through your Telegram bot.",
+      "publisher": "Telegram",
+      "apps": [
+        "Telegram"
+      ]
+    },
+    {
+      "id": "google",
+      "name": "Google Workspace",
+      "group": "Productivity",
+      "description": "Gmail, Calendar, Drive and Sheets with one Google sign-in.",
+      "publisher": "Google",
+      "apps": [
+        "Gmail",
+        "Google Calendar",
+        "Google Drive",
+        "Google Sheets"
+      ]
+    },
+    {
+      "id": "microsoft",
+      "name": "Microsoft Graph",
+      "group": "Productivity",
+      "description": "Outlook email and calendar with your Microsoft account.",
+      "publisher": "Microsoft",
+      "apps": [
+        "Outlook",
+        "Outlook Calendar"
+      ]
+    },
+    {
+      "id": "email_himalaya",
+      "name": "Email (IMAP/SMTP)",
+      "group": "Email",
+      "description": "Read and send email from any account (IMAP and SMTP).",
+      "publisher": "OpenCompany",
+      "apps": [
+        "Email"
+      ]
+    },
+    {
+      "id": "browser",
+      "name": "Web browser",
+      "group": "Browser",
+      "description": "A real browser your employees use, with the logins you save in its profiles.",
+      "publisher": "OpenCompany",
+      "apps": [
+        "Web browser"
+      ]
+    },
+    {
+      "id": "android_remote",
+      "name": "Android Device",
+      "group": "Android",
+      "description": "Check and control your Android phone: apps, Wi-Fi, battery and more.",
+      "publisher": "OpenCompany",
+      "apps": []
+    },
+    {
+      "id": "brave_search",
+      "name": "Brave Search",
+      "group": "Search",
+      "description": "Search the web with Brave's independent index.",
+      "publisher": "Brave",
+      "apps": []
+    },
+    {
+      "id": "perplexity",
+      "name": "Perplexity",
+      "group": "Search",
+      "description": "Answer questions from the web, with sources.",
+      "publisher": "Perplexity",
+      "apps": []
+    },
+    {
+      "id": "apify",
+      "name": "Apify",
+      "group": "Scrapers",
+      "description": "Collect data from websites with ready-made scrapers.",
+      "publisher": "Apify",
+      "apps": []
+    },
+    {
+      "id": "tikhub",
+      "name": "TikHub",
+      "group": "Scrapers",
+      "description": "Look up posts and profiles on TikTok, Instagram, YouTube and more.",
+      "publisher": "TikHub",
+      "apps": []
+    },
+    {
+      "id": "treg",
+      "name": "treg",
+      "group": "Scrapers",
+      "description": "Find and call paid data and generation tools with one sign-in.",
+      "publisher": "SuperDesign",
+      "apps": [
+        "treg"
+      ]
+    },
+    {
+      "id": "typesafe",
+      "name": "TypeSafe",
+      "group": "AI Providers",
+      "description": "Jev models from TypeSafe, for quick yes-or-no and multiple-choice judgments.",
+      "publisher": "TypeSafe",
+      "apps": []
+    },
+    {
+      "id": "serper",
+      "name": "Serper",
+      "group": "Scrapers",
+      "description": "Search Google results, news, images and places.",
+      "publisher": "Serper",
+      "apps": []
+    },
+    {
+      "id": "google_maps",
+      "name": "Google Maps",
+      "group": "Services",
+      "description": "Look up places, addresses and travel times.",
+      "publisher": "Google",
+      "apps": []
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe",
+      "group": "Payments",
+      "description": "Look up payments, refunds and invoices.",
+      "publisher": "Stripe",
+      "apps": [
+        "Stripe"
+      ]
+    },
+    {
+      "id": "dodo_payments",
+      "name": "Dodo Payments",
+      "group": "Payments",
+      "description": "Take payments, refund orders and manage subscriptions.",
+      "publisher": "Dodo Payments",
+      "apps": [
+        "Dodo Payments"
+      ]
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "group": "Deployment",
+      "description": "Deploy websites and check on their deployments.",
+      "publisher": "Vercel",
+      "apps": []
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "group": "Developer Tools",
+      "description": "Work with your repositories, pull requests and issues.",
+      "publisher": "GitHub",
+      "apps": []
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "group": "Deployment",
+      "description": "Manage your domains, DNS records and site analytics.",
+      "publisher": "Cloudflare",
+      "apps": []
+    },
+    {
+      "id": "gcloud",
+      "name": "Google Cloud",
+      "group": "Deployment",
+      "description": "Run and manage your services on Google Cloud.",
+      "publisher": "Google",
+      "apps": []
+    },
+    {
+      "id": "aws",
+      "name": "AWS",
+      "group": "Deployment",
+      "description": "Run and manage your servers, storage and services on AWS.",
+      "publisher": "Amazon Web Services",
+      "apps": []
+    },
+    {
+      "id": "deepl",
+      "name": "DeepL",
+      "group": "AI Providers",
+      "description": "Translate text between dozens of languages.",
+      "publisher": "DeepL",
+      "apps": []
+    },
+    {
+      "id": "elevenlabs",
+      "name": "ElevenLabs",
+      "group": "AI Providers",
+      "description": "Give your employees a natural speaking voice.",
+      "publisher": "ElevenLabs",
+      "apps": []
+    },
+    {
+      "id": "deepgram",
+      "name": "Deepgram",
+      "group": "AI Providers",
+      "description": "Turn calls, voice notes and meetings into text.",
+      "publisher": "Deepgram",
+      "apps": []
+    }
+  ],
+  "plugins": [
+    {
+      "id": "receptionist",
+      "name": "Receptionist",
+      "description": "Answers customer messages on WhatsApp and writes down bookings for you.",
+      "apps": [
+        "WhatsApp"
+      ],
+      "skills": [
+        "write-like-a-person",
+        "reply-in-their-language",
+        "ask-for-reviews"
+      ],
+      "job": "A receptionist who answers customer messages on WhatsApp, handles common questions and writes down booking requests for me to confirm."
+    },
+    {
+      "id": "inbox-assistant",
+      "name": "Inbox assistant",
+      "description": "Reads each new email in Gmail and drafts a reply for you to approve.",
+      "apps": [
+        "Gmail"
+      ],
+      "skills": [
+        "write-like-a-person",
+        "short-reports"
+      ],
+      "job": "An inbox assistant who reads each new email in my Gmail, flags anything urgent and drafts a reply for me to approve."
+    },
+    {
+      "id": "social-media-helper",
+      "name": "Social media helper",
+      "description": "Drafts three posts about your business every week, for you to review.",
+      "apps": [],
+      "skills": [
+        "social-posts",
+        "write-like-a-person"
+      ],
+      "job": "A social media helper who drafts three posts about my business every Monday morning for me to review."
+    },
+    {
+      "id": "daily-briefer",
+      "name": "Daily briefer",
+      "description": "A short morning briefing on the news that matters to your business.",
+      "apps": [],
+      "skills": [
+        "short-reports",
+        "write-like-a-person"
+      ],
+      "job": "A daily briefer who checks the news about my business and my industry every weekday morning and sends me a short briefing."
+    }
+  ]
+}

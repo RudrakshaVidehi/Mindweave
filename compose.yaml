@@ -1,0 +1,32 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: deploy/Website.Dockerfile
+    restart: unless-stopped
+  studio:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    environment:
+      MINDWEAVE_HOST: ${STUDIO_DOMAIN:?Set STUDIO_DOMAIN}
+      ORBIT_VAULT_KEY: ${VAULT_KEY:?Set persistent VAULT_KEY}
+      ORBIT_RUNTIME_URL: ${INTEGRATION_URL:-http://127.0.0.1:5679}
+    volumes:
+      - workspace:/data
+    restart: unless-stopped
+  proxy:
+    image: caddy:2-alpine
+    ports: ["80:80","443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - caddy_config:/config
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Set SITE_DOMAIN}
+      STUDIO_DOMAIN: ${STUDIO_DOMAIN:?Set STUDIO_DOMAIN}
+    restart: unless-stopped
+volumes:
+  workspace:
+  tls:
+  caddy_config:

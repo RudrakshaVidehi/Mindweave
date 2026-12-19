@@ -1,0 +1,6 @@
+{$SITE_DOMAIN} {
+    reverse_proxy web:3000
+}
+{$STUDIO_DOMAIN} {
+    reverse_proxy studio:8000
+}
