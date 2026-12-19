@@ -35,7 +35,7 @@ jobs:
           base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${VERSION}"
           curl -fsSL --retry 3 "$base/$PACKAGE" -o "$PACKAGE"
           curl -fsSL --retry 3 "$base/SHA256SUMS.txt" -o SHA256SUMS.txt
-          awk -v file="$PACKAGE" '$2 == file' SHA256SUMS.txt | shasum -a 256 -c
+          tr -d '\r' < SHA256SUMS.txt | awk -v file="$PACKAGE" '$2 == file' | shasum -a 256 -c
           tar -xzf "$PACKAGE"
       - name: Launch the bundled studio
         shell: bash
