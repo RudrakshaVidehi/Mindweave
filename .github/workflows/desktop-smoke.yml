@@ -1,0 +1,69 @@
+name: Test published macOS apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Published release tag'
+        required: true
+        default: 'v0.2.0'
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            package: Mindweave-mac-arm64.tar.gz
+          - runner: macos-15-intel
+            package: Mindweave-mac-x64.tar.gz
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    env:
+      PACKAGE: ${{ matrix.package }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: Download and verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${VERSION}"
+          curl -fsSL --retry 3 "$base/$PACKAGE" -o "$PACKAGE"
+          curl -fsSL --retry 3 "$base/SHA256SUMS.txt" -o SHA256SUMS.txt
+          awk -v file="$PACKAGE" '$2 == file' SHA256SUMS.txt | shasum -a 256 -c
+          tar -xzf "$PACKAGE"
+      - name: Launch the bundled studio
+        shell: bash
+        run: |
+          set -euo pipefail
+          export HOME="$RUNNER_TEMP/mindweave-test-home"
+          mkdir -p "$HOME"
+          data="$HOME/Library/Application Support/Mindweave"
+          cd "$RUNNER_TEMP"
+          Mindweave.app/Contents/MacOS/Mindweave --no-browser &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true' EXIT
+          for _ in {1..45}; do
+            if [[ -s "$data/address" ]]; then
+              break
+            fi
+            if ! kill -0 "$pid" 2>/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          if [[ ! -s "$data/address" ]]; then
+            cat "$data/studio.log"
+            exit 1
+          fi
+          url="$(cat "$data/address")"
+          curl -fsS "$url/health" | grep -F '"status":"ok"'
+          curl -fsS "$url/" -o workspace.html
+          grep -q '<title>Mindweave' workspace.html
+          curl -fsS "$url/assets/experience.js" -o experience.js
+          grep -q 'Learn from completed tasks' experience.js
