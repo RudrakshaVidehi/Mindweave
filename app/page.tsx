@@ -1,7 +1,6 @@
 import { CompareSection } from '@/components/compare-section'
 import { ControlSection } from '@/components/control-section'
 import { CtaFooter } from '@/components/cta-footer'
-import { DaySection } from '@/components/day-section'
 import { FaqSection } from '@/components/faq-section'
 import { Hero } from '@/components/hero'
 import { HireSection } from '@/components/hire-section'
@@ -19,7 +18,6 @@ export default function Page() {
         <Hero />
         <RoleMarquee />
         <HireSection />
-        <DaySection />
         <TeamSection />
         <ToolsSection />
         <ControlSection />

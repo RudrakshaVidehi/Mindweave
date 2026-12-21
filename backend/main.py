@@ -4,7 +4,8 @@ import os
 import sqlite3
 from typing import Literal
 import experience
-from contextlib import asynccontextmanager, closing
+from contextlib import asynccontextmanager, closing, suppress
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -22,8 +23,10 @@ from pydantic import BaseModel, Field, SecretStr
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from connectors import inbox, whatsapp
-from workflows import Graph, validate, run_graph
+from workflows import Graph, validate, run_graph, plan_graph
+from app_connections import create_router, gmail_records, received_whatsapp, GMAIL, WHATSAPP
 from providers import CATALOG, discover, generate
+from schedules import Schedule, due_date
 
 ROOT = Path(__file__).resolve().parents[1]
 DB = Path(
@@ -33,6 +36,13 @@ DB = Path(
     )
 )
 WEB = ROOT / "frontend"
+DEFAULT_PROJECT = {"id": "default", "name": "Main workspace"}
+PROJECT_KINDS = {"agent", "team", "run"}
+project = ContextVar("project", default="default")
+
+
+def project_id(data):
+    return data.get("project_id", "default")
 
 
 def database():
@@ -46,6 +56,8 @@ def initialize(path):
         con.execute("CREATE TABLE IF NOT EXISTS objects(id TEXT PRIMARY KEY,kind TEXT,data TEXT,secret BLOB)")
 
 def store(kind, data, secret=None):
+    if kind in PROJECT_KINDS:
+        data.setdefault("project_id", project.get())
     blob = None
     if secret is not None:
         blob = seal(json.dumps(secret).encode())
@@ -62,14 +74,18 @@ def store(kind, data, secret=None):
     return data
 
 
-def records(kind):
-    with closing(sqlite3.connect(database(),timeout=15)) as db:
-        return [
-            json.loads(r[0])
-            for r in db.execute(
-                "SELECT data FROM objects WHERE kind=? ORDER BY rowid DESC", (kind,)
-            )
-        ]
+def records(kind, all_projects=False):
+    with closing(sqlite3.connect(database(), timeout=15)) as db:
+        rows = [json.loads(row[0]) for row in db.execute(
+            "SELECT data FROM objects WHERE kind=? ORDER BY rowid DESC", (kind,))]
+    if all_projects or kind not in PROJECT_KINDS:
+        return rows
+    return [row for row in rows if project_id(row) == project.get()]
+
+
+def remove(kind, uid):
+    with closing(sqlite3.connect(database(), timeout=15)) as db, db:
+        db.execute("DELETE FROM objects WHERE id=? AND kind=?", (uid, kind))
 
 
 def item(kind, uid, with_secret=False):
@@ -80,6 +96,8 @@ def item(kind, uid, with_secret=False):
     if not row:
         raise HTTPException(404, f"Unknown {kind}")
     data = json.loads(row[0])
+    if kind in PROJECT_KINDS and project_id(data) != project.get():
+        raise HTTPException(404, f"Unknown {kind}")
     if with_secret:
         data["secret"] = json.loads(
             unseal(row[1])
@@ -87,35 +105,78 @@ def item(kind, uid, with_secret=False):
     return data
 
 
+def owners():
+    if MULTI:
+        return [path.parent.name for path in (USER_ROOT / "users").glob("*/workspace.sqlite3")]
+    return [None]
+
+
+async def daily_runs():
+    active = set()
+    try:
+        while True:
+            now = datetime.now(timezone.utc)
+            for owner in owners():
+                uid_token = tenant.set(owner)
+                try:
+                    for agent in records("agent", all_projects=True):
+                        if agent.get("archived"):
+                            continue
+                        day = due_date(agent.get("schedule"), now)
+                        if not day:
+                            continue
+                        proj_token = project.set(project_id(agent))
+                        try:
+                            if any(r["status"] == "running" and r["target"] == agent["id"] for r in records("run")):
+                                continue
+                            run = {
+                                "id": f"daily-{agent['id']}-{day}", "project_id": project.get(),
+                                "kind": "agent", "target": agent["id"], "task": agent["schedule"]["task"],
+                                "created": now.isoformat(), "status": "running", "steps": [], "trigger": "daily",
+                            }
+                            with closing(sqlite3.connect(database(), timeout=15)) as db, db:
+                                added = db.execute(
+                                    "INSERT OR IGNORE INTO objects VALUES (?, 'run', ?, NULL)",
+                                    (run["id"], json.dumps(run)),
+                                ).rowcount
+                            if added:
+                                task = asyncio.create_task(execute(run, [agent["id"]], ""))
+                                active.add(task)
+                                task.add_done_callback(active.discard)
+                        finally:
+                            project.reset(proj_token)
+                finally:
+                    tenant.reset(uid_token)
+            await asyncio.sleep(20)
+    finally:
+        for task in active:
+            task.cancel()
+        await asyncio.gather(*active, return_exceptions=True)
+
+
 @asynccontextmanager
 async def lifespan(app):
-    DB.parent.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(database(),timeout=15)) as db, db:
-        db.execute(
-            "CREATE TABLE IF NOT EXISTS objects(id TEXT PRIMARY KEY, kind TEXT, data TEXT, secret BLOB)"
-        )
-    for run in records("run"):
-        if run["status"] == "running":
-            store(
-                "run",
-                dict(
-                    run,
-                    status="interrupted",
-                    error="Server restarted during execution.",
-                ),
-            )
-    if MULTI:
-        for path in (USER_ROOT/"users").glob("*/workspace.sqlite3"):
-            marker=tenant.set(path.parent.name)
-            try:
-                for run in records("run"):
-                    if run["status"]=="running":store("run",dict(run,status="interrupted",error="Server restarted."))
-            finally:tenant.reset(marker)
-    yield
+    initialize(DB)
+    for owner in owners():
+        marker = tenant.set(owner)
+        try:
+            for run in records("run", all_projects=True):
+                if run["status"] == "running":
+                    store("run", dict(run, status="interrupted", error="The workspace stopped during execution."))
+        finally:
+            tenant.reset(marker)
+    scheduler = asyncio.create_task(daily_runs())
+    try:
+        yield
+    finally:
+        scheduler.cancel()
+        with suppress(asyncio.CancelledError):
+            await scheduler
 
 
 app = FastAPI(lifespan=lifespan)
 app.include_router(library_router)
+app.include_router(create_router(item, store, records, remove))
 if MULTI:app.include_router(account_routes)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=[HOST] if HOST else ["127.0.0.1", "localhost", "testserver"]
@@ -133,16 +194,28 @@ async def local_requests(request: Request, call_next):
             return JSONResponse({"detail": "Cross-origin request rejected."}, 403)
         if not request.headers.get("content-type", "").startswith("application/json"):
             return JSONResponse({"detail": "JSON required."}, 415)
-    path=request.url.path
-    if MULTI and not (path in ("/health","/login","/auth/register","/auth/login") or path.startswith("/assets/")):
-        uid=identity(request)
-        if not uid:return RedirectResponse("/login",303) if path=="/" else JSONResponse({"detail":"Please sign in."},401)
-        marker=tenant.set(uid)
-        try:
-            if not database().exists():initialize(database())
-            return await call_next(request)
-        finally:tenant.reset(marker)
-    return await call_next(request)
+    path = request.url.path
+    public = (path in {"/health", "/login", "/auth/register", "/auth/login", "/apps/gmail/callback"}
+              or path.startswith(("/assets/", "/webhooks/whatsapp/")))
+    if public:
+        return await call_next(request)
+    uid = identity(request) if MULTI else None
+    if MULTI and not uid:
+        return RedirectResponse("/login", 303) if path == "/" else JSONResponse({"detail": "Please sign in."}, 401)
+    owner_token = tenant.set(uid)
+    project_token = project.set(request.headers.get("x-mindweave-project", "default"))
+    try:
+        if not database().exists():
+            initialize(database())
+        if project.get() != "default":
+            try:
+                item("project", project.get())
+            except HTTPException:
+                return JSONResponse({"detail": "That task space is unavailable."}, 404)
+        return await call_next(request)
+    finally:
+        project.reset(project_token)
+        tenant.reset(owner_token)
 
 
 @app.exception_handler(RequestValidationError)
@@ -213,10 +286,14 @@ def disconnect(provider: str):
 
 class EmployeeCreate(VerifyKeyRequest):
     role: str = Field(default="Support",max_length=40)
+    schedule: Schedule = Field(default_factory=Schedule)
     connection_id: str = ""
     name: str = Field(min_length=1, max_length=80)
     model_id: str = Field(min_length=1, max_length=200)
     instructions: str = Field(min_length=1, max_length=16000)
+    gmail_oauth: bool = False
+    whatsapp_inbox: bool = False
+    whatsapp_recipient: str = Field(default="", pattern=r"^(?:[0-9]{7,15})?$")
     gmail_user: str = ""
     gmail_password: SecretStr = SecretStr("")
     phone: str = ""
@@ -238,11 +315,25 @@ async def create_agent(req: EmployeeCreate):
         raise HTTPException(400, "Select a model available to this key.")
     secret = {"key": key, "base_url": req.base_url} if not req.connection_id else {"connection_id": req.connection_id}
     connectors = []
-    if req.gmail_user:
-        password = req.gmail_password.get_secret_value()
+    if req.gmail_oauth:
+        item("app", GMAIL)
+        secret["gmail_oauth"] = True
+        connectors.append("Gmail")
+    elif req.gmail_user:
+        password = req.gmail_password.get_secret_value().replace(" ", "")
         await asyncio.to_thread(inbox, req.gmail_user, password, True)
         secret["gmail"] = [req.gmail_user, password]
         connectors.append("Gmail")
+    if req.whatsapp_inbox:
+        conn = item("app", WHATSAPP)
+        if not conn["can_receive"]:
+            raise HTTPException(422, "Set up the hosted WhatsApp webhook before assigning a WhatsApp inbox.")
+        secret["whatsapp_inbox"] = True
+        connectors.append("WhatsApp inbox")
+    if req.whatsapp_recipient:
+        item("app", WHATSAPP)
+        secret["whatsapp_recipient"] = req.whatsapp_recipient
+        connectors.append("WhatsApp")
     if req.phone:
         config = {
             "phone": req.phone,
@@ -251,13 +342,16 @@ async def create_agent(req: EmployeeCreate):
         }
         await whatsapp(config)
         secret["whatsapp"] = config
-        connectors.append("WhatsApp")
+        if "WhatsApp" not in connectors:
+            connectors.append("WhatsApp")
     return store(
         "agent",
         {
             "id": uuid4().hex,
             **req.model_dump(include={"name", "provider", "model_id", "instructions","role"}),
             "connectors": connectors,
+            "schedule": req.schedule.saved(),
+            "linked_apps": {"gmail_oauth": req.gmail_oauth, "whatsapp_inbox": req.whatsapp_inbox, "whatsapp_recipient": req.whatsapp_recipient},
         },
         secret,
     )
@@ -297,11 +391,110 @@ def save_workflow(req:Graph):
     members=validate(req,item)
     return store("team",dict(id=uuid4().hex,name=req.name,instructions=req.instructions,members=members,graph=req.model_dump()))
 
+class WorkflowPlan(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    instructions: str = Field(min_length=1, max_length=16000)
+    agents: list[str] = Field(min_length=1, max_length=16)
+    connection: str = ""
+    model: str = ""
+
+
+@app.post("/workflows/plan")
+async def draft_workflow(req: WorkflowPlan):
+    agents = [item("agent", uid, True) for uid in dict.fromkeys(req.agents)]
+    if any(agent.get("archived") for agent in agents):
+        raise HTTPException(422, "Select active agents to build the workflow.")
+    return await plan_graph(req, agents, item)
+
+
 @app.post("/workflows/{uid}")
 def edit_workflow(uid:str,req:Graph):
     item("team",uid)
     members=validate(req,item)
     return store("team",dict(id=uid,name=req.name,instructions=req.instructions,members=members,graph=req.model_dump()))
+
+
+class ProjectCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+
+
+@app.get("/projects")
+def projects():
+    return [DEFAULT_PROJECT, *records("project")]
+
+
+@app.post("/projects")
+def create_project(req: ProjectCreate):
+    if not req.name.strip():
+        raise HTTPException(422, "Enter a name for the new task space.")
+    return store("project", {"id": uuid4().hex, "name": req.name.strip()})
+
+
+class ArchiveAgents(BaseModel):
+    ids: list[str] = Field(min_length=1, max_length=250)
+    archived: bool = True
+
+
+@app.post("/agents/archive")
+async def archive_agents(req: ArchiveAgents):
+    agents = [item("agent", uid) for uid in set(req.ids)]
+    targets = {a["id"] for a in agents}
+    teams = {t["id"] for t in records("team") if targets.intersection(t["members"])}
+    if req.archived and any(r["status"] == "running" and r["target"] in targets | teams for r in records("run")):
+        raise HTTPException(409, "Wait for the selected agents to finish their active runs.")
+    with closing(sqlite3.connect(database(), timeout=15)) as db, db:
+        for agent in agents:
+            agent["archived"] = req.archived
+            db.execute("UPDATE objects SET data=? WHERE id=? AND kind='agent'",
+                       (json.dumps(agent), agent["id"]))
+    return {"archived": req.archived}
+
+
+class AgentApps(BaseModel):
+    gmail_oauth: bool = False
+    whatsapp_inbox: bool = False
+    whatsapp_recipient: str = Field(default="", pattern=r"^(?:[0-9]{7,15})?$")
+
+
+@app.post("/agents/{uid}/apps")
+def set_agent_apps(uid: str, req: AgentApps):
+    agent = item("agent", uid, True)
+    secret = agent.pop("secret")
+    if req.gmail_oauth:
+        item("app", GMAIL)
+    if req.whatsapp_recipient:
+        item("app", WHATSAPP)
+    if req.whatsapp_inbox and not item("app", WHATSAPP)["can_receive"]:
+        raise HTTPException(422, "Set up the WhatsApp inbound webhook first.")
+    for flag, active in req.model_dump().items():
+        if active:
+            secret[flag] = True
+        else:
+            secret.pop(flag, None)
+    agent["linked_apps"] = req.model_dump()
+    agent["connectors"] = []
+    if secret.get("gmail") or req.gmail_oauth:
+        agent["connectors"].append("Gmail")
+    if secret.get("whatsapp") or req.whatsapp_recipient:
+        agent["connectors"].append("WhatsApp")
+    if req.whatsapp_inbox:
+        agent["connectors"].append("WhatsApp inbox")
+    return store("agent", agent, secret)
+
+
+@app.post("/agents/{uid}/schedule")
+async def edit_schedule(uid: str, req: Schedule):
+    agent = item("agent", uid)
+    agent["schedule"] = req.saved()
+    return store("agent", agent)
+
+
+@app.post("/connections/{provider}/refresh")
+async def refresh_connection(provider: str):
+    connection = item("connection", "provider-" + provider, True)
+    credentials = connection.pop("secret")
+    connection["models"] = await discover(provider, credentials["key"], connection["base_url"])
+    return store("connection", connection)
 
 
 @app.get("/workspace")
@@ -372,8 +565,10 @@ async def execute(run, members, policy):
                 "past_experience": relevant_experience(uid, run["task"]),
                 "handoffs": run["steps"],
             }
-            if "gmail" in secret:
-                ctx["inbox_records"] = await asyncio.to_thread(inbox, *secret["gmail"])
+            if "gmail" in secret or secret.get("gmail_oauth"):
+                ctx["inbox_records"] = await gmail_records(item, secret)
+            if secret.get("whatsapp_inbox"):
+                ctx["whatsapp_records"] = received_whatsapp(item, records, secret)
             if secret.get("connection_id"):
                 connection = item("connection", secret["connection_id"], True)
                 secret.update(connection["secret"], base_url=connection["base_url"])
@@ -432,6 +627,9 @@ async def start(req: Assignment, background: BackgroundTasks):
     if req.kind not in ("agent", "team"):
         raise HTTPException(400, "Unknown assignment type.")
     target = item(req.kind, req.target)
+    members = target.get("members", [req.target])
+    if any(item("agent", uid).get("archived") for uid in members):
+        raise HTTPException(409, "Restore archived agents or remove their nodes before running this workflow.")
     run = store(
         "run",
         {
@@ -443,12 +641,12 @@ async def start(req: Assignment, background: BackgroundTasks):
         },
     )
     if target.get("graph"):
-        background.add_task(run_graph,run,target["graph"],item,store,relevant_experience)
+        background.add_task(run_graph, run, target["graph"], item, store, relevant_experience, records)
         return run
     background.add_task(
         execute,
         run,
-        target.get("members", [req.target]),
+        members,
         target.get("instructions", ""),
     )
     return run

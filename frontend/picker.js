@@ -23,7 +23,7 @@ function brandIcon(id){
 }
 async function openModelPicker(selectConnection, currentId, currentModel){
   const modal=$('#picker'), root=$('#pickerBody');
-  let saved=await api('/connections'),mode='discover',search='';
+  let saved=await api('/connections'),mode=saved.length?'yours':'discover',search='';
   modal.showModal();
   function close(){modal.close();}
   function layout(title){
@@ -77,7 +77,7 @@ async function openModelPicker(selectConnection, currentId, currentModel){
         finally{btn.disabled=false;btn.textContent='Connect provider';}
       };
     }else{
-      panel.innerHTML='<label>Search available models<input type="search" id="filterModels" placeholder="Filter models…"></label><label>Model<select id="actualModel"></select></label><div class="actions"><button id="replaceKey">Reconnect</button><button id="disconnect">Disconnect</button><button class="primary" id="useModel">Use model</button></div><p role="status"></p>';
+      panel.innerHTML='<label>Search available models<input type="search" id="filterModels" placeholder="Filter models…"></label><label>Model<select id="actualModel"></select></label><div class="actions"><button id="refreshModels" type="button">Refresh models</button><button id="replaceKey">Reconnect</button><button id="disconnect">Disconnect</button><button class="primary" id="useModel">Use model</button></div><p role="status"></p>';
       const select=$('#actualModel');
       function options(){
         const list=c.models.filter(m=>m.toLowerCase().includes($('#filterModels').value.toLowerCase()));
@@ -85,7 +85,15 @@ async function openModelPicker(selectConnection, currentId, currentModel){
         const preferred=c.id===currentId?currentModel:providers.find(p=>p.id===id).suggestion;
         if(list.includes(preferred))select.value=preferred;$('#useModel').disabled=!list.length;
       }
-      options();$('#filterModels').oninput=options;$('#replaceKey').onclick=()=>configure(id,true);
+      options();$('#filterModels').oninput=options;
+      $('#refreshModels').onclick=()=>{
+        const button=$('#refreshModels');
+        busy(button,async()=>{
+          const refreshed=await api('/connections/'+id+'/refresh',{});
+          saved=saved.map(entry=>entry.id===refreshed.id?refreshed:entry);
+          if(button.isConnected) configure(id);
+        });
+      };$('#replaceKey').onclick=()=>configure(id,true);
       $('#useModel').onclick=()=>{selectConnection({...c,label:name},select.value);close();};
       $('#disconnect').onclick=async()=>{
         if(!confirm('Disconnect '+name+'? Agents using this connection will need it reconnected before their next run.'))return;

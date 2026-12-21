@@ -14,7 +14,7 @@ async function openLibrary(kind){
   let opening=false;
   async function launch(id){
     if(opening)return;
-    opening=true;const tab=window.open('about:blank','_blank');
+    opening=true;const tab=window.pywebview?.api?.open_external ? null : window.open('about:blank','_blank');
     if(tab){tab.document.title='Mindweave integrations';tab.document.body.textContent='Preparing the Mindweave integration workspace…';tab.opener=null;}
     try{
       let status=await api('/integrations/start',{});
@@ -27,7 +27,7 @@ async function openLibrary(kind){
         status=await api('/integrations/status');
       }
       const url=new URL(status.url);url.hash=new URLSearchParams({library:kind,item:id}).toString();
-      if(tab)tab.location.replace(url);else window.location.assign(url);
+      await launchExternal(url.toString(),tab);
       feedback.textContent='Opened the integration workspace.';
     }catch(e){tab?.close();feedback.textContent=e.message;}finally{opening=false;}
   }

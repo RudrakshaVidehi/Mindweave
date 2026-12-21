@@ -1,5 +1,6 @@
 const $ = (s) => document.querySelector(s);
 let workspace, providers, selected, timer;
+let currentProject = localStorage.getItem("mindweave-project") || "default";
 const esc = (value) =>
   String(value ?? "").replace(
     /[&<>"']/g,
@@ -9,21 +10,20 @@ const esc = (value) =>
       ],
   );
 async function api(path, body) {
-  const options =
-    body === undefined
-      ? {}
-      : {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        };
+  const options = { headers: { "X-Mindweave-Project": currentProject } };
+  if (body !== undefined) {
+    options.method = "POST";
+    options.headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
   const response = await fetch(path, options);
   const data = await response.json();
   if (!response.ok) throw Error(data.detail || "Request failed");
   return data;
 }
 function message(text = "") {
-  $("#notice").textContent = text;
+  const notice = $("#notice");
+  notice.textContent = text;
 }
 async function busy(button, action) {
   button.disabled = true;
@@ -67,15 +67,15 @@ $("#menu").onclick = () => document.body.classList.toggle("open");
 function page(title, subtitle, crumb) {
   clearTimeout(timer);
   message();
-  document.body.classList.remove("open");
+  document.body.classList.remove("open", "diagram");
   $("#title").textContent = title;
   $("#subtitle").textContent = subtitle;
   $("#crumb").textContent = crumb;
 }
 function sidebar() {
-  $("#ac").textContent = workspace.agents.length;
+  $("#ac").textContent = workspace.agents.filter(a => !a.archived).length;
   for (const kind of ["agent", "team"]) {
-    const rows = workspace[kind + "s"],
+    const rows = workspace[kind + "s"].filter(x => !x.archived),
       nav = $("#" + kind + "s");
     nav.replaceChildren();
     if (!rows.length) {
@@ -111,6 +111,8 @@ function create() {
     field = (k) => f.elements.namedItem(k);
   const submit = f.querySelector("[type=submit]");
   submit.disabled = true;
+  const readSchedule = scheduleFields($("#schedule-fields"));
+  mountLinkedOptions(f).catch(e => message(e.message));
   for(const role of specialties) field("role").add(new Option(role,role));
   $("#choose").onclick = () => openModelPicker(async (connection, model) => {
     field("connection_id").value = connection?.id || "";
@@ -139,7 +141,7 @@ function create() {
     e.preventDefault();
     if (!field("connection_id").value) return;
     busy(submit, async () => {
-      const x = await api("/agents", Object.fromEntries(new FormData(f)));
+      const x = await api("/agents", { ...Object.fromEntries(new FormData(f)), schedule: readSchedule() });
       workspace.agents.unshift(x);
       detail("agent", x);
     });
@@ -195,7 +197,11 @@ function detail(kind, x) {
       ? "Context travels with each handoff"
       : "Output appears below") +
     '</small><button class="primary">Run task ↗</button></footer></form><section class="card history"><h2>Run history</h2><div id="history"></div></section>';
-  if(kind==="agent") mountExperience(x.id);
+  if (kind === "agent") {
+    mountExperience(x.id);
+    addScheduleEditor(x);
+    editAgentApps(x).catch(e => message(e.message));
+  }
   if(x.graph){
     const edit=document.createElement('button');edit.type='button';edit.textContent='Edit workflow';edit.onclick=()=>graphEditor(x);$('#assign .cardhead').append(edit);
   }
@@ -203,7 +209,7 @@ function detail(kind, x) {
     if (selected !== x.id) return;
     const runs = workspace.runs.filter((r) => r.target === x.id);
     renderHistory(runs);
-    if (runs.some((r) => r.status === "running")) {
+    if (kind === "agent" || runs.some((r) => r.status === "running")) {
       clearTimeout(timer);
       timer = setTimeout(async () => {
         try {
@@ -216,7 +222,7 @@ function detail(kind, x) {
         } catch (e) {
           message(e.message);
         }
-      }, 1500);
+      }, runs.some(r => r.status === "running") ? 1500 : 20000);
     }
   }
   refresh();
@@ -235,15 +241,16 @@ function detail(kind, x) {
     });
   };
 }
-async function boot() {
-  [workspace, providers] = await Promise.all([
-    api("/workspace"),
-    api("/providers"),
-  ]);
-  $("#new").onclick = create;
-  $("#combine").onclick = combinePulse;
-  $("#profile").onclick = profilePage;
-  loadProfile();
-  create();
-}
-boot().catch((e) => message(e.message));
+window.addEventListener("DOMContentLoaded", async () => {
+  try {
+    await bootProjects();
+    $("#new").onclick = create;
+    $("#combine").onclick = combinePulse;
+    $("#profile").onclick = profilePage;
+    $("#linked-apps").onclick = () => linkedApps().catch(e => message(e.message));
+    await loadProfile();
+    create();
+  } catch (e) {
+    message(e.message);
+  }
+});

@@ -1,0 +1,17 @@
+# Windows desktop window dependencies, pinned with uv pip compile.
+bottle==0.13.5
+    # via pywebview
+cffi==2.1.1
+    # via clr-loader
+clr-loader==0.3.1
+    # via pythonnet
+proxy-tools==0.1.0
+    # via pywebview
+pycparser==3.12
+    # via cffi
+pythonnet==3.2.1
+    # via pywebview
+pywebview==6.2.1
+    # via -r desktop/requirements-win.in
+typing-extensions==4.16.0
+    # via pywebview

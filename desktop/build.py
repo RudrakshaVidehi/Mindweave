@@ -11,6 +11,7 @@ parser=argparse.ArgumentParser()
 parser.add_argument("--resources",required=True,type=Path,help="OpenCompany 0.3.3 desktop resources")
 parser.add_argument("--client-dist",required=True,type=Path,help="Pinned OpenCompany client built with integrations/patch_client.py")
 parser.add_argument("--makensis",required=True,type=Path)
+parser.add_argument("--stage", type=Path, help="Keep a copy of the assembled payload for launcher testing.")
 args=parser.parse_args()
 repo=Path(__file__).resolve().parents[1]
 out=repo/"public/downloads"
@@ -42,7 +43,10 @@ with tempfile.TemporaryDirectory(prefix="mindweave-build-") as tmp:
     (payload/"app.ico").write_bytes(struct.pack("<HHHBBBBHHII",0,1,1,width%256,height%256,0,0,1,32,len(image),22)+image)
     runtime=payload/"engine/runtime"
     subprocess.run([runtime/"uv/uv.exe","pip","install","--python",runtime/"python/python.exe",
-                    "--target",payload/"packages","-r",repo/"backend/requirements.txt"],check=True)
+                    "--target",payload/"packages","-r",repo/"backend/requirements.txt",
+                    "-r",repo/"desktop/requirements-win.txt"],check=True)
+    if args.stage:
+        shutil.copytree(payload, args.stage)
     # Delete only files installed by this build during uninstall.
     entries=sorted(payload.rglob("*"), key=lambda path:len(path.parts), reverse=True)
     commands=[]

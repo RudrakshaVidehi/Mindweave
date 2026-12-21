@@ -13,7 +13,7 @@ Mindweave is a desktop and self-hosted workspace for AI specialists. Create an a
 | macOS Intel | `Mindweave-mac-x64.tar.gz` | Extract with Archive Utility, place Mindweave in Applications, and open it. |
 | Debian / Ubuntu x64 | `Mindweave-linux-x64.deb` | Install with your package manager and open Mindweave from Applications. |
 
-Check downloads against `SHA256SUMS.txt` in the release. The Windows installer bundles the studio runtime and uses a graphical installer. The desktop integration engine prepares its own dependencies in the background on first use. These builds are distributed without publisher signing. macOS may block the app under Gatekeeper. See [build and signing information](desktop/RELEASE.md).
+Check downloads against `SHA256SUMS.txt` in the release. Windows 0.3.0 includes a desktop shortcut selected by default and runs Studio in a native WebView2 window. The macOS and Linux 0.2.0 downloads open the local workspace in the browser. The desktop integration engine prepares its own dependencies in the background on first use. These builds are distributed without publisher signing. macOS may block the app under Gatekeeper. See [build and signing information](desktop/RELEASE.md).
 
 ## Use the workspace
 
@@ -23,6 +23,22 @@ Check downloads against `SHA256SUMS.txt` in the release. The Windows installer b
 4. Click **Combine agents**, write the overall prompt, and add nodes. Connect **Output** to **Input**. An optional text condition runs the handoff when that text appears in the upstream output. The builder supports agent tasks, context merges, Gmail reads, WhatsApp sends, and built-in plugin routines. Runs produce step outputs and a final result.
 5. Open **Library** for the companion integration workspace, which lists additional OpenCompany connectors and plugins. It has its own connection and account setup. Adding a card from that catalog does not create a node in Mindweave.
 6. Open your profile to edit the workspace display name, contact email, bio, and avatar. On hosted installations, the sign-in email belongs to your account.
+
+### Task spaces, schedules and diagrams
+
+- **New task** creates a separate task space with an empty agent list. Switch between saved spaces in the sidebar. The diagram editor also keeps an unsaved draft in the current app profile.
+- Select **Manage** to archive or restore agents. Replace archived agents in a saved workflow before running it again.
+- Choose **Every day**, local time, a time zone and a task in an agent's Schedule. Schedules run while the app or hosted studio is running. A missed daily run can start later the same local day after the service comes back online.
+- In **Combine agents**, set a master prompt and choose which agents the planner can use. Generate a diagram and review it before saving. Add agent, model, merge, Gmail, WhatsApp or plugin steps. Drag outputs to inputs or click the ports in sequence. Set a provider and model independently for any Model step.
+- **Refresh models** reloads the selected provider's own catalog using its saved connection.
+
+### Gmail and WhatsApp
+
+Open **Connect Gmail or WhatsApp** in the sidebar. After connecting an account, enable it in an agent's **Connected apps** panel.
+
+For Gmail, enable Gmail API in Google Cloud and create an OAuth client. Use **Desktop app** credentials on desktop. In hosted mode use a **Web application** client with `https://YOUR-STUDIO-DOMAIN/apps/gmail/callback` authorized. Paste the client JSON in the app and complete consent in the browser. Gmail uses read-only scope and loads the five latest inbox messages. If your OAuth consent screen is in testing mode, make the Gmail account a tester. Google Workspace administrators may also need to authorize the app. App-password IMAP remains available for accounts that allow it.
+
+For WhatsApp, use a Meta WhatsApp Business Cloud API number and access token. To receive text messages, connect on an HTTPS-hosted Studio and add the Meta app secret in Mindweave. Register the displayed callback URL and verification token in Meta, then subscribe to **messages**. Mindweave validates the callback signature and separates incoming messages by workspace connection. For outgoing WhatsApp steps, set a recipient on the agent and add **Send WhatsApp** explicitly. The standard Meta messaging-window rules apply.
 
 The desktop service runs on loopback. Closing its browser tab leaves the service active. Prompt and output history stays in the workspace database. Data included in a model or connector request is processed by that service.
 

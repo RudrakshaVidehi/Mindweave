@@ -3,6 +3,9 @@
 import email
 import imaplib
 import re
+import ssl
+
+import certifi
 from email.policy import default
 
 import httpx
@@ -11,13 +14,13 @@ from fastapi import HTTPException
 
 def inbox(account, password, verify=False):
     try:
-        with imaplib.IMAP4_SSL("imap.gmail.com", timeout=20) as mail:
+        with imaplib.IMAP4_SSL("imap.gmail.com", timeout=20, ssl_context=ssl.create_default_context(cafile=certifi.where())) as mail:
             mail.login(account, password)
-            if verify:
-                return ""
             status, _ = mail.select("INBOX", readonly=True)
             if status != "OK":
                 raise ValueError()
+            if verify:
+                return []
             status, ids = mail.search(None, "ALL")
             if status != "OK":
                 raise ValueError()
@@ -36,7 +39,9 @@ def inbox(account, password, verify=False):
                     }
                 )
             return items
-    except (OSError, imaplib.IMAP4.error, ValueError):
+    except imaplib.IMAP4.error:
+        raise HTTPException(400, "Gmail refused IMAP access. Sign in with Google in Connectors or use a valid Google app password.") from None
+    except (OSError, ValueError):
         raise HTTPException(
             400,
             "Gmail could not read the inbox. Check the address, app password and IMAP access.",

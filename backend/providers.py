@@ -71,7 +71,9 @@ def endpoint(provider, override):
     return override.rstrip("/")
 
 
-async def generate(provider, key, model, system, prompt, base_url=""):
+async def generate(provider, key, model, system, prompt, base_url="", temperature=None):
+    if temperature is None:
+        temperature = {"anthropic": 1.0, "moonshot": 1.0, "mistral": 1.5, "cerebras": 1.5, "cohere": 1.0}.get(provider, 2.0)
     base = endpoint(provider, base_url)
     if provider == "anthropic":
         data = await call(
@@ -81,7 +83,7 @@ async def generate(provider, key, model, system, prompt, base_url=""):
             base + "/messages",
             json={
                 "model": model,
-                "temperature": min(2.0, {"anthropic":1.0,"moonshot":1.0,"mistral":1.5,"cerebras":1.5,"cohere":1.0}.get(provider,2.0)),
+                "temperature": temperature,
                 "system": system,
                 "max_tokens": 4096,
                 "messages": [{"role": "user", "content": prompt}],
@@ -96,7 +98,7 @@ async def generate(provider, key, model, system, prompt, base_url=""):
             base + "/chat/completions",
             json={
                 "model": model,
-                "temperature": min(2.0, {"anthropic":1.0,"moonshot":1.0,"mistral":1.5,"cerebras":1.5,"cohere":1.0}.get(provider,2.0)),
+                "temperature": temperature,
                 "messages": [
                     {"role": "system", "content": system},
                     {"role": "user", "content": prompt},

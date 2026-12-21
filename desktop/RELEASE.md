@@ -1,6 +1,6 @@
 # Desktop release
 
-Build from the repo root. All packages are written to `public/downloads/`. The landing page links to the versioned GitHub release. The desktop app opens a private browser workspace, and the installers include the runtimes for that workspace.
+Build from the repo root. All packages are written to `public/downloads/`. The landing page links to the versioned GitHub release. Windows opens the Studio inside a native WebView2 window. The earlier macOS and Linux downloads open the private local workspace in a browser.
 
 ## Integration resources
 
@@ -14,7 +14,7 @@ Build on Windows with Python and NSIS 3.
 py desktop/build.py --resources C:/build/OpenCompany-desktop/resources --client-dist C:/build/OpenCompany/client/dist --makensis C:/tools/NSIS/makensis.exe
 ```
 
-The graphical installer uses the current user's AppData folder. Start Menu shortcuts launch and quit the studio. The advanced integration library may download locked dependencies on first use with progress in the browser. Uninstall from Installed apps. User data is retained.
+The graphical installer uses the current user's AppData folder. The setup components page offers a preselected desktop shortcut. Start Menu shortcuts also launch and quit the studio. Windows needs the Microsoft Evergreen WebView2 Runtime. Use the optional `--stage` build argument to retain the packaged payload for launcher testing. The advanced integration library may download locked dependencies on first use with progress in the browser. Uninstall from Installed apps. User data is retained.
 
 ## macOS and Linux
 

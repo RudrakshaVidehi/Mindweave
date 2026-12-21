@@ -12,15 +12,16 @@
       <div class="brand">
         <i class="brandmark">✳</i> Mindweave<span>STUDIO</span>
       </div>
+      <div class="task-spaces"><label>Task space<select id="project" aria-label="Saved task spaces"></select></label><button id="new-task">＋ New task</button></div>
       <button class="new" id="new">＋ &nbsp; New agent</button>
-      <div class="railhead">AGENTS <b id="ac">0</b></div>
+      <div class="railhead">AGENTS <b id="ac">0</b><button id="manage-agents">Manage</button></div>
       <nav id="agents"></nav>
       <div class="railhead">
         TEAMS
 
       </div>
       <nav id="teams"></nav>
-      <div class="railhead">LIBRARY</div><nav class="librarynav"><button id="catalog-apps">◈ &nbsp; Connectors</button><button id="catalog-plugins">✣ &nbsp; Plugins</button></nav><button class="combine" id="combine"><span>✦</span> Combine agents</button><button class="profile" id="profile"><i>M</i><span id="profile-label">My profile</span></button>
+      <div class="railhead">LIBRARY</div><nav class="librarynav"><button id="linked-apps">Connect Gmail or WhatsApp</button><button id="catalog-apps">◈ &nbsp; More connectors</button><button id="catalog-plugins">✣ &nbsp; Plugins</button></nav><button class="combine" id="combine"><span>✦</span> Combine agents</button><button class="profile" id="profile"><i>M</i><span id="profile-label">My profile</span></button>
     </aside>
     <main>
       <header>
@@ -61,11 +62,13 @@
             rows="3"
           ></textarea>
         </label>
+        <div id="schedule-fields"></div>
         <fieldset>
           <legend>Connectors <em>Optional</em></legend>
+          <div class="chips" id="available-apps"></div>
           <div class="chips">
-            <label><input type="checkbox" id="gmail" /> Gmail</label
-            ><label><input type="checkbox" id="wa" /> WhatsApp</label>
+            <label><input type="checkbox" id="gmail" /> Gmail app password</label
+            ><label><input type="checkbox" id="wa" /> WhatsApp send</label>
           </div>
         </fieldset><button type="button" id="browse-all">Browse the full connector library ↗</button>
         <div id="gmailconfig" hidden>
@@ -102,5 +105,5 @@
     >
   <dialog id="picker" aria-labelledby="picker-title"><div id="pickerBody"></div></dialog>
     <script src="/assets/picker.js" defer></script>
-  <script defer src="/assets/library.js"></script><script defer src="/assets/experience.js"></script><script defer src="/assets/workbench.js"></script></body>
+  <script defer src="/assets/library.js"></script><script defer src="/assets/experience.js"></script><script defer src="/assets/workbench.js"></script><script defer src="/assets/project.js"></script><script defer src="/assets/linked-apps.js"></script></body>
 </html>

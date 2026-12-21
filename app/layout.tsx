@@ -12,7 +12,7 @@ const bricolage = Bricolage_Grotesque({
 const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans' })
 
 export const metadata: Metadata = {
-  title: `${BRAND.name} - AI employees you pull out of one jelly`,
+  title: `${BRAND.name} - AI teams and workflow automation`,
   description: `${BRAND.name} lets you hire self-improving AI employees in plain words. Assign tasks, share context between agents, and teach them with feedback.`,
   applicationName: BRAND.name,
 }
