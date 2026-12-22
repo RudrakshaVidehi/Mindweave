@@ -90,7 +90,6 @@ function sidebar() {
     for (const x of rows) {
       const b = document.createElement("button");
       b.classList.toggle("active", selected === x.id);
-      b.classList.toggle("research-active", x.role === "Researcher" && x.name === "Researcher");
       b.innerHTML =
         '<span class="avatar">' +
         jellyAvatar(x.role || 'Support') +
@@ -130,10 +129,6 @@ function create() {
   const hint = $('#research-hint');
   field("role").onchange = () => {
     hint.hidden = field("role").value !== "Researcher";
-    if (!hint.hidden) {
-      field("name").value ||= "Researcher";
-      field("instructions").value ||= researcherPrompt;
-    }
   };
   f.onsubmit = (e) => {
     e.preventDefault();
@@ -244,7 +239,6 @@ window.addEventListener("DOMContentLoaded", async () => {
   try {
     await bootProjects();
     $("#new").onclick = create;
-    $("#researcher").onclick = openResearcher;
     $("#combine").onclick = combinePulse;
     $("#profile").onclick = profilePage;
     $("#linked-apps").onclick = () => linkedApps().catch(e => message(e.message));

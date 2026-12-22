@@ -150,7 +150,7 @@ def run():
                 thread.join()
             else:
                 import webview
-                window = webview.create_window("Mindweave", url + "/?studio=0.4.1", width=1340, height=900, min_size=(740, 540),
+                window = webview.create_window("Mindweave", url + "/?studio=0.4.2", width=1340, height=900, min_size=(740, 540),
                                                 js_api=ExternalLinks(os.environ["ORBIT_RUNTIME_URL"]))
                 webview.start(gui="edgechromium", private_mode=False, storage_path=str(DATA / "WebView"))
         finally:

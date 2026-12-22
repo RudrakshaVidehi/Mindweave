@@ -13,7 +13,7 @@ Mindweave is a desktop and self-hosted workspace for AI specialists. Create an a
 | macOS Intel | `Mindweave-mac-x64.tar.gz` | Extract with Archive Utility, place Mindweave in Applications, and open it. |
 | Debian / Ubuntu x64 | `Mindweave-linux-x64.deb` | Install with your package manager and open Mindweave from Applications. |
 
-Check downloads against `SHA256SUMS.txt` in the release. Windows 0.4.1 includes a desktop shortcut selected by default and runs Studio in a native WebView2 window. The macOS and Linux 0.2.0 downloads open the local workspace in the browser. The desktop integration engine prepares its own dependencies in the background on first use. These builds are distributed without publisher signing. macOS may block the app under Gatekeeper. See [build and signing information](desktop/RELEASE.md).
+Check downloads against `SHA256SUMS.txt` in the release. Windows 0.4.2 includes a desktop shortcut selected by default and runs Studio in a native WebView2 window. The macOS and Linux 0.2.0 downloads open the local workspace in the browser. The desktop integration engine prepares its own dependencies in the background on first use. These builds are distributed without publisher signing. macOS may block the app under Gatekeeper. See [build and signing information](desktop/RELEASE.md).
 
 ## Use the workspace
 
@@ -34,7 +34,7 @@ Check downloads against `SHA256SUMS.txt` in the release. Windows 0.4.1 includes 
 
 ### Researcher
 
-Choose **Researcher** in the sidebar and select a model. Open **Add documents** on the agent to upload searchable PDF, DOCX, XLSX, PPTX, UTF-8 CSV, Markdown or plain text. Each Researcher can keep 12 documents, up to 8 MB and 500,000 characters per file. PDFs must have a text layer and at most 200 pages. Scans need OCR first. Spreadsheet retrieval uses stored cell values, without recalculation.
+Click **New agent**, select **Researcher** under **Specialist**, and fill in the name, model and instructions. Click **Create agent** to add it to the current task space. Open **Add documents** on the agent to upload searchable PDF, DOCX, XLSX, PPTX, UTF-8 CSV, Markdown or plain text. Each Researcher can keep 12 documents, up to 8 MB and 500,000 characters per file. PDFs must have a text layer and at most 200 pages. Scans need OCR first. Spreadsheet retrieval uses stored cell values, without recalculation.
 
 Extracted passages are encrypted in the workspace database. For solo tasks and workflow steps the model receives up to 12 selected passages, with filenames and locations. The agent is instructed to cite evidence and flag missing information. Check citations before relying on an answer. Removing a file removes its index. Run history, experiences and information previously shared with providers are separate.
 

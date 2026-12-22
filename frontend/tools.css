@@ -1,6 +1,4 @@
 /* Shared accounts and private documents */
-#researcher {display:flex;align-items:center;gap:8px;margin-top:8px;background:transparent}
-#researcher img {width:22px;height:22px}
 #research-hint,.docs {margin-bottom:14px}
 #research-hint,.upload {display:block;border-radius:12px;padding:15px;color:var(--accent);background:var(--tint)}
 #research-hint[hidden] {display:none}
@@ -86,7 +84,6 @@ body.diagram .stage {width:calc(100% - 44px);max-width:1500px;margin:20px auto}
   .flow-tools strong {width:100%}
 }
 
-#researcher:has(+ .railhead + nav .research-active) {display:none}
 .flow-tools button[title="Undo"],.flow-tools button[title="Redo"] {font-size:16px;line-height:14px}
 .node-grip strong {line-height:1.3}
 #connections .connection-body {grid-template-columns:minmax(0,200px) minmax(0,1fr)}

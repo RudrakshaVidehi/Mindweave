@@ -52,7 +52,7 @@ Section "Mindweave (required)"
   CreateShortcut "$SMPROGRAMS\Mindweave\Quit Mindweave.lnk" "$INSTDIR\engine\runtime\python\pythonw.exe" '"$INSTDIR\launch.pyw" --quit' "$INSTDIR\app.ico"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mindweave" "DisplayName" "Mindweave"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mindweave" "DisplayVersion" "0.4.1"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mindweave" "DisplayVersion" "0.4.2"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mindweave" "DisplayIcon" "$INSTDIR\app.ico"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Mindweave" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd

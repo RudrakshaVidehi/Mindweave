@@ -1,15 +1,3 @@
-const researcherPrompt = "Read the supplied company documents. Answer the assignment in plain language, cite each finding by filename and location, explain its business implications, and list missing evidence or conflicting figures. Never make up a fact.";
-
-function openResearcher() {
-  const existing = workspace.agents.find(a => !a.archived && a.role === 'Researcher' && a.name === 'Researcher');
-  if (existing) return detail('agent', existing);
-  create();
-  $('#specialty').value = 'Researcher';
-  $('#specialty').onchange();
-  $('#title').textContent = 'Create your Researcher';
-  $('#subtitle').textContent = 'Choose a model, then add your company documents.';
-}
-
 function documentPanel(agent) {
   const panel = document.createElement('section');
   panel.className = 'card docs';
