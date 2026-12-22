@@ -33,14 +33,17 @@ async def healthy():
     try:
         async with httpx.AsyncClient(timeout=2, trust_env=False) as client:
             r = await client.get(RUNTIME + "/health/ready")
-            if not r.is_success:
+            if r.status_code not in (200, 503):
                 return False
             report = r.json()
             # Account setup and the pairing socket work before the optional
             # Temporal worker finishes downloading. Do not block them on it.
-            return report.get("ready") is True or (
-                report.get("database") is True and (await client.get(RUNTIME + "/api/auth/status")).is_success
-            )
+            if report.get("ready") is True:
+                return True
+            if report.get("database") is True and report.get("version"):
+                auth = await client.get(RUNTIME + "/api/auth/status")
+                return auth.is_success and "auth_enabled" in auth.json()
+            return False
     except (httpx.HTTPError, ValueError):
         return False
 

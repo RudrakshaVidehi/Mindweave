@@ -55,6 +55,11 @@ async def command(cookie, action, **values):
     raise HTTPException(502, "The desktop companion did not respond. Check the session and reconnect.")
 
 
+def paired(state):
+    # The bridge opens its transport before the phone approves the session.
+    return bool(state.get("connected") and (state.get("data") or {}).get("has_session"))
+
+
 async def pair(request, cookie):
     await ready()
     try:
@@ -75,12 +80,16 @@ async def pair(request, cookie):
     except (httpx.HTTPError, ValueError, KeyError):
         raise HTTPException(502, "Cannot check your local integration account.") from None
     state = await command(cookie, "status")
-    if state.get("connected"):
+    if paired(state):
         return {"connected": True}, cookie
     if request.action != "poll":
-        started = await command(cookie, "start")
+        flags = state.get("data") or {}
+        action = "restart" if flags.get("running") and not flags.get("has_session") else "start"
+        started = await command(cookie, action)
         if not started.get("success"):
             raise HTTPException(503, "WhatsApp could not start. Check the companion engine log and internet connection.")
+    elif not (state.get("data") or {}).get("pairing") and not state.get("connected"):
+        raise HTTPException(409, "WhatsApp ended the pairing attempt. Retry Link device. If this persists, use WhatsApp Business or check the companion connection.")
     qr = await command(cookie, "qr")
     return {"connected": bool(qr.get("connected")), "qr": qr.get("qr")}, cookie
 
@@ -90,14 +99,14 @@ async def history(phone, cookie):
         raise HTTPException(422, "Enter the chat contact's phone number with country code.")
     await ready()
     state = await command(cookie, "status")
-    if not state.get("connected"):
+    if not paired(state) and not (state.get("data") or {}).get("pairing"):
         await command(cookie, "start")
         for _ in range(10):
             await asyncio.sleep(1)
             state = await command(cookie, "status")
-            if state.get("connected"):
+            if paired(state):
                 break
-    if not state.get("connected"):
+    if not paired(state):
         raise HTTPException(409, "Reconnect WhatsApp Personal and verify the selected chat.")
     data = await command(cookie, "chat_history", phone=phone, limit=10, text_only=True)
     if not data.get("success"):

@@ -157,6 +157,10 @@ async function linkedApps(initial = 'gmail') {
           }
           let result;
           try { result = await api('/apps/personal/pair', data); }
+          catch (error) {
+            if (box.isConnected) render(key, error.message);
+            return;
+          }
           finally { clearInterval(progress); }
           if (data.action !== 'poll') deadline = Date.now() + 300000;
           if (!box.isConnected) return;

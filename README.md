@@ -13,7 +13,7 @@ Mindweave is a desktop and self-hosted workspace for AI specialists. Create an a
 | macOS Intel | `Mindweave-mac-x64.tar.gz` | Extract with Archive Utility, place Mindweave in Applications, and open it. |
 | Debian / Ubuntu x64 | `Mindweave-linux-x64.deb` | Install with your package manager and open Mindweave from Applications. |
 
-Check downloads against `SHA256SUMS.txt` in the release. Windows 0.4.0 includes a desktop shortcut selected by default and runs Studio in a native WebView2 window. The macOS and Linux 0.2.0 downloads open the local workspace in the browser. The desktop integration engine prepares its own dependencies in the background on first use. These builds are distributed without publisher signing. macOS may block the app under Gatekeeper. See [build and signing information](desktop/RELEASE.md).
+Check downloads against `SHA256SUMS.txt` in the release. Windows 0.4.1 includes a desktop shortcut selected by default and runs Studio in a native WebView2 window. The macOS and Linux 0.2.0 downloads open the local workspace in the browser. The desktop integration engine prepares its own dependencies in the background on first use. These builds are distributed without publisher signing. macOS may block the app under Gatekeeper. See [build and signing information](desktop/RELEASE.md).
 
 ## Use the workspace
 

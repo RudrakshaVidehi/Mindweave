@@ -1,3 +1,4 @@
+import asyncio
 import io
 import json
 import os
@@ -16,6 +17,9 @@ os.environ.setdefault("ORBIT_VAULT_KEY", "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
 import app_connections
 import main
 import research
+import library_runtime
+import personal
+import httpx
 import workflows
 
 
@@ -109,3 +113,19 @@ class StudioTest(unittest.TestCase):
         route.condition = "equals"
         self.assertTrue(route.matches("hold\n"))
         self.assertFalse(route.matches("on hold"))
+
+    def test_companion_ready_while_worker_is_downloading(self):
+        async def check():
+            get = AsyncMock(side_effect=[
+                httpx.Response(503, json={"database": True, "ready": False, "version": "0.3.3"}),
+                httpx.Response(200, json={"auth_enabled": False}),
+            ])
+            with patch.object(httpx.AsyncClient, "get", get):
+                return await library_runtime.healthy()
+        self.assertTrue(asyncio.run(check()))
+
+    def test_whatsapp_transport_is_not_a_linked_device(self):
+        state = {"connected": True, "data": {"has_session": False, "pairing": True}}
+        self.assertFalse(personal.paired(state))
+        state["data"]["has_session"] = True
+        self.assertTrue(personal.paired(state))
