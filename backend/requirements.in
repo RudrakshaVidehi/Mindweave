@@ -4,3 +4,6 @@ httpx
 pywin32; sys_platform == "win32"
 cryptography==49.0.0; sys_platform != "win32"
 tzdata==2026.3
+pypdf==7.4.2
+defusedxml==0.7.1
+websockets==17.4

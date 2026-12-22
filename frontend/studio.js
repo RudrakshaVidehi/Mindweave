@@ -17,7 +17,11 @@ async function api(path, body) {
     options.body = JSON.stringify(body);
   }
   const response = await fetch(path, options);
-  const data = await response.json();
+  if (response.status === 401 && path !== "/connections") {
+    const reason = await response.clone().json().catch(() => ({}));
+    if (reason.detail === 'Please sign in.') location.replace('/login');
+  }
+  const data = await response.json().catch(() => { throw Error('Studio returned HTTP ' + response.status + '. Check that your workspace is running.'); });
   if (!response.ok) throw Error(data.detail || "Request failed");
   return data;
 }
@@ -66,6 +70,7 @@ $("#theme").onclick = (event) => {
 $("#menu").onclick = () => document.body.classList.toggle("open");
 function page(title, subtitle, crumb) {
   clearTimeout(timer);
+  window.scrollTo(0,0);
   message();
   document.body.classList.remove("open", "diagram");
   $("#title").textContent = title;
@@ -85,6 +90,7 @@ function sidebar() {
     for (const x of rows) {
       const b = document.createElement("button");
       b.classList.toggle("active", selected === x.id);
+      b.classList.toggle("research-active", x.role === "Researcher" && x.name === "Researcher");
       b.innerHTML =
         '<span class="avatar">' +
         jellyAvatar(x.role || 'Support') +
@@ -121,27 +127,19 @@ function create() {
     $("#choose").textContent = connection ? connection.label + " / " + model : "Choose a model +";
     submit.disabled = !connection;
   }, field("connection_id").value, field("model_id").value).catch(e => message(e.message));
-  for (const [toggle, group] of [
-    ["gmail", "gmailconfig"],
-    ["wa", "waconfig"],
-  ]) {
-    const box = $("#" + toggle),
-      config = $("#" + group);
-    function update() {
-      config.hidden = !box.checked;
-      for (const i of config.querySelectorAll("input")) {
-        i.disabled = !box.checked;
-        i.required = box.checked;
-      }
+  const hint = $('#research-hint');
+  field("role").onchange = () => {
+    hint.hidden = field("role").value !== "Researcher";
+    if (!hint.hidden) {
+      field("name").value ||= "Researcher";
+      field("instructions").value ||= researcherPrompt;
     }
-    box.onchange = update;
-    update();
-  }
+  };
   f.onsubmit = (e) => {
     e.preventDefault();
     if (!field("connection_id").value) return;
     busy(submit, async () => {
-      const x = await api("/agents", { ...Object.fromEntries(new FormData(f)), schedule: readSchedule() });
+      const x = await api("/agents", { ...Object.fromEntries(new FormData(f)), ...linkedValues(f), schedule: readSchedule() });
       workspace.agents.unshift(x);
       detail("agent", x);
     });
@@ -200,6 +198,7 @@ function detail(kind, x) {
   if (kind === "agent") {
     mountExperience(x.id);
     addScheduleEditor(x);
+    if (x.role === "Researcher") documentPanel(x);
     editAgentApps(x).catch(e => message(e.message));
   }
   if(x.graph){
@@ -245,6 +244,7 @@ window.addEventListener("DOMContentLoaded", async () => {
   try {
     await bootProjects();
     $("#new").onclick = create;
+    $("#researcher").onclick = openResearcher;
     $("#combine").onclick = combinePulse;
     $("#profile").onclick = profilePage;
     $("#linked-apps").onclick = () => linkedApps().catch(e => message(e.message));

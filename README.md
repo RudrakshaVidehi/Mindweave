@@ -13,15 +13,15 @@ Mindweave is a desktop and self-hosted workspace for AI specialists. Create an a
 | macOS Intel | `Mindweave-mac-x64.tar.gz` | Extract with Archive Utility, place Mindweave in Applications, and open it. |
 | Debian / Ubuntu x64 | `Mindweave-linux-x64.deb` | Install with your package manager and open Mindweave from Applications. |
 
-Check downloads against `SHA256SUMS.txt` in the release. Windows 0.3.0 includes a desktop shortcut selected by default and runs Studio in a native WebView2 window. The macOS and Linux 0.2.0 downloads open the local workspace in the browser. The desktop integration engine prepares its own dependencies in the background on first use. These builds are distributed without publisher signing. macOS may block the app under Gatekeeper. See [build and signing information](desktop/RELEASE.md).
+Check downloads against `SHA256SUMS.txt` in the release. Windows 0.4.0 includes a desktop shortcut selected by default and runs Studio in a native WebView2 window. The macOS and Linux 0.2.0 downloads open the local workspace in the browser. The desktop integration engine prepares its own dependencies in the background on first use. These builds are distributed without publisher signing. macOS may block the app under Gatekeeper. See [build and signing information](desktop/RELEASE.md).
 
 ## Use the workspace
 
 1. Create an agent and choose a specialist jelly avatar, a model, and instructions. Connect a provider with your own key. Model discovery depends on that provider and account.
-2. Select the agent in the sidebar, enter a task, and run it. Expand the history for the result. If you enabled Gmail on that agent, the five latest inbox messages can be included in its model context. If you enabled WhatsApp Business on that agent, a solo assignment sends its answer to the configured recipient.
+2. Select the agent in the sidebar, enter a task, and run it. Expand the history for the result. If you enabled Gmail on that agent, the five latest inbox messages can be included in its model context. WhatsApp Business sends solo and scheduled answers only when auto-send is enabled. Legacy per-agent send settings can be removed from Connected apps.
 3. Open **Experience** on an agent. It saves up to 40 excerpts from successful runs. Mark examples helpful or leave a correction. Future tasks can include up to three relevant examples or corrections in model context. You can pause learning and forget individual examples. This applies to solo assignments and model steps in workflows. The base model and connector permissions stay fixed.
-4. Click **Combine agents**, write the overall prompt, and add nodes. Connect **Output** to **Input**. An optional text condition runs the handoff when that text appears in the upstream output. The builder supports agent tasks, context merges, Gmail reads, WhatsApp sends, and built-in plugin routines. Runs produce step outputs and a final result.
-5. Open **Library** for the companion integration workspace, which lists additional OpenCompany connectors and plugins. It has its own connection and account setup. Adding a card from that catalog does not create a node in Mindweave.
+4. Click **Combine agents**, write the overall prompt, and add nodes. Connect **Output** to **Input**. Select the arrow on a connection to match, exclude or compare upstream text. Checks ignore case. A blank condition always passes. A step with several inputs uses all matching inputs and skips if none match. The builder supports agent tasks, context merges, Gmail reads, WhatsApp sends, and built-in plugin routines. Runs produce step outputs and a final result.
+5. Open **More connectors** to see which services run directly in Studio and which open in the OpenCompany companion workspace. It has its own connection and account setup. Adding a card from that catalog does not create a node in Mindweave.
 6. Open your profile to edit the workspace display name, contact email, bio, and avatar. On hosted installations, the sign-in email belongs to your account.
 
 ### Task spaces, schedules and diagrams
@@ -32,15 +32,27 @@ Check downloads against `SHA256SUMS.txt` in the release. Windows 0.3.0 includes 
 - In **Combine agents**, set a master prompt and choose which agents the planner can use. Generate a diagram and review it before saving. Add agent, model, merge, Gmail, WhatsApp or plugin steps. Drag outputs to inputs or click the ports in sequence. Set a provider and model independently for any Model step.
 - **Refresh models** reloads the selected provider's own catalog using its saved connection.
 
+### Researcher
+
+Choose **Researcher** in the sidebar and select a model. Open **Add documents** on the agent to upload searchable PDF, DOCX, XLSX, PPTX, UTF-8 CSV, Markdown or plain text. Each Researcher can keep 12 documents, up to 8 MB and 500,000 characters per file. PDFs must have a text layer and at most 200 pages. Scans need OCR first. Spreadsheet retrieval uses stored cell values, without recalculation.
+
+Extracted passages are encrypted in the workspace database. For solo tasks and workflow steps the model receives up to 12 selected passages, with filenames and locations. The agent is instructed to cite evidence and flag missing information. Check citations before relying on an answer. Removing a file removes its index. Run history, experiences and information previously shared with providers are separate.
+
+### Connections
+
+Open **Connections** in the sidebar or **Manage connections** on a form. Use **Test connection** to check access without sending messages. Tick the connected source on a new agent, or open **Connected apps for this agent** and save. Selected feeds are read on the agent's solo, scheduled and workflow tasks and included in the model request. Check your organization's data policy before sharing sensitive material with an AI provider.
+
+GitHub reads open issues from the specified repository. For private projects use a fine-grained token with issues read access. Discord reads a single channel with a bot. Grant it history access and message content. Telegram reads matching pending bot updates from one chat, and requires a dedicated polling bot with no webhook. These are read-only sources. Companion-only connectors and plugins remain in the separate integration service.
+
 ### Gmail and WhatsApp
 
-Open **Connect Gmail or WhatsApp** in the sidebar. After connecting an account, enable it in an agent's **Connected apps** panel.
+For Gmail, enable Gmail API in Google Cloud and create an OAuth client. Use **Desktop app** credentials on desktop. In hosted mode use a **Web application** client with `https://YOUR-STUDIO-DOMAIN/apps/gmail/callback` authorized. Import the client JSON or paste it in Connections and complete consent in the browser. A deployment operator can also set MINDWEAVE_GOOGLE_CLIENT_JSON on the Studio service to supply a shared OAuth client without distributing its secret to users. Gmail uses read-only scope and loads the five latest inbox messages. If your OAuth consent screen is in testing mode, make the Gmail account a tester. Google Workspace administrators may also need to authorize the app. App-password IMAP remains available for accounts that allow it.
 
-For Gmail, enable Gmail API in Google Cloud and create an OAuth client. Use **Desktop app** credentials on desktop. In hosted mode use a **Web application** client with `https://YOUR-STUDIO-DOMAIN/apps/gmail/callback` authorized. Paste the client JSON in the app and complete consent in the browser. Gmail uses read-only scope and loads the five latest inbox messages. If your OAuth consent screen is in testing mode, make the Gmail account a tester. Google Workspace administrators may also need to authorize the app. App-password IMAP remains available for accounts that allow it.
+On desktop, **WhatsApp Personal** uses the companion’s third-party linked-device integration. First use downloads the companion dependencies and WhatsApp bridge. Click Link device, scan the code with your phone and select one contact by phone number. Only the latest ten synced texts for that chat are requested by Studio. To end the linked device session, unlink it from your phone as well.
 
-For WhatsApp, use a Meta WhatsApp Business Cloud API number and access token. To receive text messages, connect on an HTTPS-hosted Studio and add the Meta app secret in Mindweave. Register the displayed callback URL and verification token in Meta, then subscribe to **messages**. Mindweave validates the callback signature and separates incoming messages by workspace connection. For outgoing WhatsApp steps, set a recipient on the agent and add **Send WhatsApp** explicitly. The standard Meta messaging-window rules apply.
+For WhatsApp Business, use a Meta WhatsApp Business Cloud API number and access token. To receive text messages, connect on an HTTPS-hosted Studio and add the Meta app secret in Mindweave. Register the displayed callback URL and verification token in Meta, then subscribe to **messages**. Mindweave validates the callback signature and separates incoming messages by workspace connection. For outgoing WhatsApp steps, set a recipient on the agent and add **Send WhatsApp** explicitly. The standard Meta messaging-window rules apply.
 
-The desktop service runs on loopback. Closing its browser tab leaves the service active. Prompt and output history stays in the workspace database. Data included in a model or connector request is processed by that service.
+Desktop Studio uses loopback. Keep the Windows app running for scheduled tasks. On macOS and Linux, closing a browser tab leaves the service active. Prompt and output history stays in the workspace database. Data included in a model or connector request is processed by that service.
 
 ## Run from source
 

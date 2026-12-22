@@ -8,7 +8,6 @@ import ssl
 import certifi
 from email.policy import default
 
-import httpx
 from fastapi import HTTPException
 
 
@@ -41,7 +40,9 @@ def inbox(account, password, verify=False):
             return items
     except imaplib.IMAP4.error:
         raise HTTPException(400, "Gmail refused IMAP access. Sign in with Google in Connectors or use a valid Google app password.") from None
-    except (OSError, ValueError):
+    except (TimeoutError, ConnectionError, ssl.SSLError):
+        raise HTTPException(502, "Gmail IMAP was unreachable. Check access to imap.gmail.com on port 993 or use Google sign-in.") from None
+    except (OSError, ValueError, LookupError, TypeError):
         raise HTTPException(
             400,
             "Gmail could not read the inbox. Check the address, app password and IMAP access.",
@@ -57,23 +58,10 @@ async def whatsapp(config, text=None):
             400, "Enter a numeric phone ID and a recipient with country code."
         )
     base = f"https://graph.facebook.com/v23.0/{phone}"
-    async with httpx.AsyncClient(
-        timeout=30, headers={"Authorization": "Bearer " + config["token"]}
-    ) as client:
-        if text is None:
-            res = await client.get(base, params={"fields": "display_phone_number"})
-        else:
-            res = await client.post(
-                base + "/messages",
-                json={
-                    "messaging_product": "whatsapp",
-                    "to": config["recipient"],
-                    "type": "text",
-                    "text": {"body": text[:4096]},
-                },
-            )
-    if not res.is_success:
-        raise HTTPException(
-            400,
-            f"WhatsApp returned HTTP {res.status_code}. Check account permissions and the messaging window.",
-        )
+    from app_connections import service, auth_headers
+    headers = auth_headers(config["token"].strip())
+    if text is None:
+        return await service("GET", base, "WhatsApp Business", headers=headers, params={"fields": "display_phone_number"})
+    return await service("POST", base + "/messages", "WhatsApp Business", headers=headers, json={
+        "messaging_product": "whatsapp", "to": config["recipient"], "type": "text", "text": {"body": text[:4096]},
+    })

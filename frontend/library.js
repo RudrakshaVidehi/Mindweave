@@ -12,7 +12,23 @@ async function openLibrary(kind){
   find('.pickerbar button').onclick=()=>libraryDialog.close();
   const feedback=find('.lib-feedback');
   let opening=false;
+  const appState = await api('/apps');
+  const alias = {opencompany_gateway:"gateway", gemini:"google", kimi:"moonshot", openai_compatible:"compatible"};
+  const direct = id => id === "whatsapp_business" ? "whatsapp" : id === "whatsapp" ? (appState.desktop ? "personal" : null) : nativeApps[id] ? id : null;
+  const model = id => id !== "google" && cards[alias[id] || id] ? alias[id] || id : null;
   async function launch(id){
+    if(kind==="connectors" && (direct(id) || model(id))){
+      libraryDialog.close();
+      if(direct(id)) return linkedApps(direct(id));
+      const chooser = $("#choose");
+      return openModelPicker((c,m)=>{
+        if (!chooser?.isConnected) return;
+        const form = $("#agentForm");
+        for(const [k,v] of Object.entries({connection_id:c?.id,provider:c?.provider,model_id:m})) form.elements[k].value=v||"";
+        chooser.textContent=c?c.label+" / "+m:"Choose a model +";
+        form.querySelector("[type=submit]").disabled=!c;
+      },"","",model(id));
+    }
     if(opening)return;
     opening=true;const tab=window.pywebview?.api?.open_external ? null : window.open('about:blank','_blank');
     if(tab){tab.document.title='Mindweave integrations';tab.document.body.textContent='Preparing the Mindweave integration workspace…';tab.opener=null;}
@@ -31,6 +47,7 @@ async function openLibrary(kind){
       feedback.textContent='Opened the integration workspace.';
     }catch(e){tab?.close();feedback.textContent=e.message;}finally{opening=false;}
   }
+  library.connectors.unshift({name:"Gmail",id:"gmail",group:"Email",apps:[],description:"Connect Google or verify an app password."});
   function render(){
     for(const b of libraryDialog.querySelectorAll('[data-tab]')){
       b.classList.toggle('active',b.dataset.tab===kind);b.onclick=()=>{kind=b.dataset.tab;render();};
@@ -39,7 +56,7 @@ async function openLibrary(kind){
     feedback.textContent=list.length+' '+kind;
     const grid=find('.lib-grid');grid.replaceChildren();
     for(const x of list){const el=document.createElement('button');
-      el.className='lib-card';el.innerHTML='<span class="lib-icon">'+esc(x.name.slice(0,2))+'</span><span><strong>'+esc(x.name)+'</strong><small>'+esc(x.description)+'</small><em>'+esc(kind==='plugins'?x.apps.join(' · '):x.group)+'</em></span><b>↗</b>';el.onclick=()=>launch(x.id);grid.append(el);}
+      el.className='lib-card';el.innerHTML='<span class="lib-icon">'+esc(x.name.slice(0,2))+'</span><span><strong>'+esc(x.name)+'</strong><small>'+esc(x.description)+'</small><em>'+esc(kind==='plugins'?'Companion · '+x.apps.join(' · '):(direct(x.id)||model(x.id)?'Studio':'Companion')+' · '+x.group)+'</em></span><b>↗</b>';el.onclick=()=>launch(x.id).catch(e=>message(e.message));grid.append(el);}
   }
   find('input').oninput=render;render();if(!libraryDialog.open)libraryDialog.showModal();find('input').focus();
 }

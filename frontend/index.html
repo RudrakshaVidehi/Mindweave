@@ -4,16 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Mindweave · Agent Studio</title>
-    <link rel="stylesheet" href="/assets/studio.css" />
-    <link rel="stylesheet" href="/assets/mindweave.css"><script defer src="/assets/studio.js"></script>
-  </head>
+    <link rel="stylesheet" href="/assets/studio.css?v=0.4.0" />
+    <link rel="stylesheet" href="/assets/mindweave.css?v=0.4.0"><script defer src="/assets/studio.js?v=0.4.0"></script>
+  <link rel="stylesheet" href="/assets/tools.css?v=0.4.0"><script defer src="/assets/research.js?v=0.4.0"></script></head>
   <body>
     <aside>
       <div class="brand">
         <i class="brandmark">✳</i> Mindweave<span>STUDIO</span>
       </div>
       <div class="task-spaces"><label>Task space<select id="project" aria-label="Saved task spaces"></select></label><button id="new-task">＋ New task</button></div>
-      <button class="new" id="new">＋ &nbsp; New agent</button>
+      <button class="new" id="new">＋ &nbsp; New agent</button><button id="researcher"><img src="/assets/avatars/Researcher.svg" alt=""> Researcher</button>
       <div class="railhead">AGENTS <b id="ac">0</b><button id="manage-agents">Manage</button></div>
       <nav id="agents"></nav>
       <div class="railhead">
@@ -21,7 +21,7 @@
 
       </div>
       <nav id="teams"></nav>
-      <div class="railhead">LIBRARY</div><nav class="librarynav"><button id="linked-apps">Connect Gmail or WhatsApp</button><button id="catalog-apps">◈ &nbsp; More connectors</button><button id="catalog-plugins">✣ &nbsp; Plugins</button></nav><button class="combine" id="combine"><span>✦</span> Combine agents</button><button class="profile" id="profile"><i>M</i><span id="profile-label">My profile</span></button>
+      <div class="railhead">LIBRARY</div><nav class="librarynav"><button id="linked-apps">Connections</button><button id="catalog-apps">◈ &nbsp; More connectors</button><button id="catalog-plugins">✣ &nbsp; Plugins</button></nav><button class="combine" id="combine"><span>✦</span> Combine agents</button><button class="profile" id="profile"><i>M</i><span id="profile-label">My profile</span></button>
     </aside>
     <main>
       <header>
@@ -52,7 +52,7 @@
             maxlength="80"
             placeholder="e.g. Inbox specialist"
         /></label>
-        <label>Specialist avatar<select name="role" id="specialty"></select></label><label>AI model<button type="button" id="choose">Choose a model <span aria-hidden="true">+</span></button></label>
+        <label>Specialist<select name="role" id="specialty"></select></label><label>AI model<button type="button" id="choose">Choose a model <span aria-hidden="true">+</span></button></label>
         <input type="hidden" name="provider"><input type="hidden" name="connection_id"><input type="hidden" name="model_id">
         <label
           >Instructions<textarea
@@ -62,41 +62,11 @@
             rows="3"
           ></textarea>
         </label>
-        <div id="schedule-fields"></div>
+        <div id="research-hint" hidden>Upload company documents after creating your Researcher. It will cite sources in its answers.</div><div id="schedule-fields"></div>
         <fieldset>
           <legend>Connectors <em>Optional</em></legend>
-          <div class="chips" id="available-apps"></div>
-          <div class="chips">
-            <label><input type="checkbox" id="gmail" /> Gmail app password</label
-            ><label><input type="checkbox" id="wa" /> WhatsApp send</label>
-          </div>
+          <div class="agent-options" id="available-apps"></div>
         </fieldset><button type="button" id="browse-all">Browse the full connector library ↗</button>
-        <div id="gmailconfig" hidden>
-          <p>Read the five latest inbox messages on each run.</p>
-          <div class="pair">
-            <label>Gmail address<input name="gmail_user" type="email" /></label
-            ><label
-              >App password<input name="gmail_password" type="password"
-            /></label>
-          </div>
-        </div>
-        <div id="waconfig" hidden>
-          <p>
-            Send each completed output to this WhatsApp recipient (up to 4,096
-            characters).
-          </p>
-          <div class="pair">
-            <label>Business phone ID<input name="phone" /></label
-            ><label
-              >Recipient with country code<input
-                name="recipient"
-                placeholder="Digits only"
-            /></label>
-          </div>
-          <label
-            >Business access token<input name="token" type="password"
-          /></label>
-        </div>
         <footer>
           <small>Saved to this workspace</small
           ><button class="primary" type="submit">Create agent &nbsp; ↗</button>
@@ -104,6 +74,6 @@
       </form></template
     >
   <dialog id="picker" aria-labelledby="picker-title"><div id="pickerBody"></div></dialog>
-    <script src="/assets/picker.js" defer></script>
-  <script defer src="/assets/library.js"></script><script defer src="/assets/experience.js"></script><script defer src="/assets/workbench.js"></script><script defer src="/assets/project.js"></script><script defer src="/assets/linked-apps.js"></script></body>
+    <script src="/assets/picker.js?v=0.4.0" defer></script>
+  <script defer src="/assets/library.js?v=0.4.0"></script><script defer src="/assets/experience.js?v=0.4.0"></script><script defer src="/assets/workbench.js?v=0.4.0"></script><script defer src="/assets/project.js?v=0.4.0"></script><script defer src="/assets/linked-apps.js?v=0.4.0"></script></body>
 </html>

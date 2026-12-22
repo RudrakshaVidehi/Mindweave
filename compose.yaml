@@ -11,6 +11,7 @@ services:
     environment:
       MINDWEAVE_HOST: ${STUDIO_DOMAIN:?Set STUDIO_DOMAIN}
       ORBIT_VAULT_KEY: ${VAULT_KEY:?Set persistent VAULT_KEY}
+      MINDWEAVE_GOOGLE_CLIENT_JSON: ${MINDWEAVE_GOOGLE_CLIENT_JSON:-}
       ORBIT_RUNTIME_URL: ${INTEGRATION_URL:-http://127.0.0.1:5679}
     volumes:
       - workspace:/data

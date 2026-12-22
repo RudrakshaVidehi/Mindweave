@@ -21,7 +21,7 @@ function brandIcon(id){
   if(id==='compatible'||id==='sarvam')return '<span class="provider-icon">'+(id==='compatible'?'⌘':'✺')+'</span>';
   return '<span class="provider-icon"><img alt="" src="/assets/icons/'+id+'.svg"></span>';
 }
-async function openModelPicker(selectConnection, currentId, currentModel){
+async function openModelPicker(selectConnection, currentId, currentModel, initial){
   const modal=$('#picker'), root=$('#pickerBody');
   let saved=await api('/connections'),mode=saved.length?'yours':'discover',search='';
   modal.showModal();
@@ -102,5 +102,5 @@ async function openModelPicker(selectConnection, currentId, currentModel){
       };
     }
   }
-  browse();
+  if (initial) configure(initial); else browse();
 }
