@@ -1,5 +1,5 @@
-:HL["/Mindweave/_next/static/chunks/2ko8qylkypmby.css","style"]
+:HL["/Mindweave/_next/static/chunks/0or7qa0w5zvsx.css","style"]
 :HL["/Mindweave/_next/static/media/660acf689794c992-s.p.2_mbdogr7ni8i.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/Mindweave/_next/static/media/ccec9650a2860370-s.p.1n39pr48h_zbv.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 1:[["children",{"s":"__PAGE__","h":160}]]
-0:{"b":"_lZI2HFnGG84vWXQVKNw3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"O-Szh2AFUp4HvlGu1Ix2B","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

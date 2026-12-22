@@ -1,4 +1,4 @@
-:HL["/Mindweave/_next/static/chunks/2ko8qylkypmby.css","style"]
+:HL["/Mindweave/_next/static/chunks/0or7qa0w5zvsx.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"_lZI2HFnGG84vWXQVKNw3","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"O-Szh2AFUp4HvlGu1Ix2B","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
